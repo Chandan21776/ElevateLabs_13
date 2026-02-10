@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PCA Dimensionality Reduction Tool</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>PCA Dimensionality Reduction Tool</h1>
+            <p class="subtitle">Principal Component Analysis for Feature Compression and Variance Trade-off</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Dataset Selection -->
+            <section class="card">
+                <h2>1. Dataset Selection</h2>
+                <div class="control-group">
+                    <label for="datasetSelect">Choose Dataset:</label>
+                    <select id="datasetSelect">
+                        <option value="digits">Sklearn Digits Dataset (8x8 images)</option>
+                        <option value="custom">Upload Custom Dataset (CSV)</option>
+                    </select>
+                </div>
+                <div id="uploadSection" class="upload-section" style="display: none;">
+                    <input type="file" id="fileInput" accept=".csv">
+                    <p class="info-text">Upload CSV file with features (no headers)</p>
+                </div>
+                <button id="loadDataBtn" class="btn btn-primary">Load Dataset</button>
+                <div id="datasetInfo" class="info-box"></div>
+            </section>
+
+            <!-- Feature Scaling -->
+            <section class="card">
+                <h2>2. Feature Scaling</h2>
+                <p class="info-text">Scaling is required for correct PCA performance as PCA is sensitive to feature magnitudes</p>
+                <div class="control-group">
+                    <label>
+                        <input type="checkbox" id="scalingCheck" checked>
+                        Apply StandardScaler (Zero mean and unit variance)
+                    </label>
+                </div>
+                <button id="scaleBtn" class="btn btn-secondary" disabled>Scale Features</button>
+                <div id="scalingInfo" class="info-box"></div>
+            </section>
+
+            <!-- PCA Configuration -->
+            <section class="card">
+                <h2>3. PCA Configuration</h2>
+                <div class="control-group">
+                    <label for="componentsInput">Number of Components:</label>
+                    <input type="text" id="componentsInput" placeholder="e.g., 2, 10, 30, 50" value="2, 10, 30, 50">
+                    <p class="info-text">Enter comma-separated values for multiple PCA analyses</p>
+                </div>
+                <button id="applyPCABtn" class="btn btn-primary" disabled>Apply PCA</button>
+                <div id="pcaInfo" class="info-box"></div>
+            </section>
+
+            <!-- Variance Analysis -->
+            <section class="card full-width">
+                <h2>4. Explained Variance Analysis</h2>
+                <div class="chart-container">
+                    <canvas id="varianceChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <canvas id="cumulativeVarianceChart"></canvas>
+                </div>
+                <div id="varianceInfo" class="info-box"></div>
+            </section>
+
+            <!-- PCA Visualization -->
+            <section class="card full-width">
+                <h2>5. PCA 2D Visualization</h2>
+                <div class="control-group">
+                    <label for="visualComponents">Select PCA Components to Visualize:</label>
+                    <select id="visualComponents">
+                        <option value="2">2 Components</option>
+                    </select>
+                </div>
+                <div class="chart-container">
+                    <canvas id="pcaScatterChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Model Training & Comparison -->
+            <section class="card full-width">
+                <h2>6. Model Training & Accuracy Comparison</h2>
+                <div class="control-group">
+                    <label for="testSplit">Test Split Ratio:</label>
+                    <input type="range" id="testSplit" min="10" max="40" value="20" step="5">
+                    <span id="testSplitValue">20%</span>
+                </div>
+                <button id="trainModelBtn" class="btn btn-success" disabled>Train Logistic Regression Models</button>
+                <div class="comparison-container">
+                    <div class="comparison-box">
+                        <h3>Original Dataset</h3>
+                        <div id="originalAccuracy" class="accuracy-display">--</div>
+                        <p class="metric-label">Accuracy</p>
+                    </div>
+                    <div class="comparison-box">
+                        <h3>Reduced Dataset (PCA)</h3>
+                        <div id="reducedAccuracy" class="accuracy-display">--</div>
+                        <p class="metric-label">Accuracy</p>
+                        <div id="componentCount" class="component-info">--</div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="accuracyComparisonChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Interview Questions -->
+            <section class="card full-width">
+                <h2>7. Interview Questions & Answers</h2>
+                <div class="qa-container">
+                    <div class="qa-item">
+                        <button class="qa-question">What problem does PCA solve?</button>
+                        <div class="qa-answer">
+                            <p><strong>Answer:</strong> PCA solves the curse of dimensionality by reducing the number of features while preserving maximum variance. It helps:</p>
+                            <ul>
+                                <li>Remove redundant and correlated features</li>
+                                <li>Reduce computational complexity</li>
+                                <li>Visualize high-dimensional data in 2D/3D</li>
+                                <li>Minimize noise and overfitting</li>
+                                <li>Improve model training speed</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="qa-item">
+                        <button class="qa-question">What is explained variance?</button>
+                        <div class="qa-answer">
+                            <p><strong>Answer:</strong> Explained variance is the proportion of dataset's total variance captured by each principal component. It measures how much information (variance) is retained after dimensionality reduction.</p>
+                            <ul>
+                                <li>First PC captures maximum variance</li>
+                                <li>Each subsequent PC captures decreasing variance</li>
+                                <li>Cumulative explained variance helps choose optimal components</li>
+                                <li>Typically aim for 95-99% cumulative variance</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="qa-item">
+                        <button class="qa-question">Why is scaling required for PCA?</button>
+                        <div class="qa-answer">
+                            <p><strong>Answer:</strong> Scaling is crucial for PCA because:</p>
+                            <ul>
+                                <li>PCA is sensitive to feature magnitudes</li>
+                                <li>Features with larger scales dominate principal components</li>
+                                <li>Without scaling, variance is biased toward high-magnitude features</li>
+                                <li>StandardScaler ensures all features contribute equally</li>
+                                <li>Results in more meaningful and interpretable components</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="qa-item">
+                        <button class="qa-question">PCA vs Feature Selection?</button>
+                        <div class="qa-answer">
+                            <p><strong>Answer:</strong></p>
+                            <table>
+                                <tr>
+                                    <th>PCA (Feature Extraction)</th>
+                                    <th>Feature Selection</th>
+                                </tr>
+                                <tr>
+                                    <td>Creates new features (linear combinations)</td>
+                                    <td>Selects subset of original features</td>
+                                </tr>
+                                <tr>
+                                    <td>Features become uninterpretable</td>
+                                    <td>Original features remain interpretable</td>
+                                </tr>
+                                <tr>
+                                    <td>Always reduces dimensions</td>
+                                    <td>May or may not reduce significantly</td>
+                                </tr>
+                                <tr>
+                                    <td>Captures maximum variance</td>
+                                    <td>Selects most relevant features</td>
+                                </tr>
+                                <tr>
+                                    <td>Unsupervised method</td>
+                                    <td>Can be supervised or unsupervised</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="qa-item">
+                        <button class="qa-question">What are PCA limitations?</button>
+                        <div class="qa-answer">
+                            <p><strong>Answer:</strong> PCA has several limitations:</p>
+                            <ul>
+                                <li><strong>Linear assumption:</strong> Only captures linear relationships</li>
+                                <li><strong>Interpretability:</strong> New features are hard to interpret</li>
+                                <li><strong>Variance ≠ Relevance:</strong> High variance doesn't mean useful for prediction</li>
+                                <li><strong>Sensitive to outliers:</strong> Outliers can skew principal components</li>
+                                <li><strong>Scaling dependency:</strong> Results depend on feature scaling method</li>
+                                <li><strong>Information loss:</strong> Some variance is always lost</li>
+                                <li><strong>Computational cost:</strong> Expensive for very large datasets</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Export Results -->
+            <section class="card">
+                <h2>8. Export Results</h2>
+                <div class="export-controls">
+                    <button id="exportVarianceBtn" class="btn btn-secondary" disabled>Export Variance Data (CSV)</button>
+                    <button id="exportReducedBtn" class="btn btn-secondary" disabled>Export Reduced Dataset (CSV)</button>
+                    <button id="exportReportBtn" class="btn btn-secondary" disabled>Export Accuracy Report (TXT)</button>
+                </div>
+            </section>
+        </div>
+
+        <footer>
+            <p>&copy; 2024 PCA Dimensionality Reduction Tool | Understanding Feature Compression & Variance Trade-off</p>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="./script.js"></script>
+</body>
+</html>
